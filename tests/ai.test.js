@@ -42,7 +42,8 @@ test('普通总结保留时间戳、完整标题与最近问答，采集片段�
   assert.equal(transcript(video.cues), '[01:01:01] 字幕 正文');
   const result = await generate({ ...base, video: { ...video, partial: true }, call: async messages => {
     assert.deepEqual(messages.map(m => m.role), ['system', 'user', 'assistant', 'user']);
-    assert.match(messages.at(-1).content, /当前视频[\s\S]+仅含已采集片段[\s\S]+字幕 正文[\s\S]+解释第二步/);
+    assert.match(messages[1].content, /当前视频[\s\S]+仅含已采集片段[\s\S]+字幕 正文[\s\S]+步骤？/);
+    assert.equal(messages.at(-1).content, '用户要求：\n解释第二步');
     return '回答';
   } });
   assert.equal(result.answer, '回答');
@@ -59,9 +60,10 @@ test('超长单句不丢字，正常字幕不跨句截断', () => {
 
 test('长视频取消零请求，确认后分段合并并在追问时复用笔记', async () => {
   const long = { ...video, cues: Array.from({ length: 1200 }, (_, i) => ({ from: i, content: '第二步操作流程和要点' + i })) };
-  let calls = 0, count = 0;
+  let calls = 0, count = 0, final;
   const run = { ...base, video: long, call: async (m, max, progress) => {
     calls++;
+    if (!progress) final = m;
     return progress ? '片段' + calls : '最终结果';
   } };
   await assert.rejects(generate({ ...run, confirm: () => false }), { name: 'AbortError' });
@@ -70,8 +72,12 @@ test('长视频取消零请求，确认后分段合并并在追问时复用笔�
   assert.ok(calls > 2 && calls <= count);
   assert.equal(result.answer, '最终结果');
   assert.match(result.summary, /片段1\n片段2/);
-  await generate({ ...run, cached: result.summary, call: async messages => {
-    assert.match(messages.at(-1).content, /之前的分段笔记[\s\S]+相关原文[\s\S]+操作流程/);
+  const history = [...base.history, { question: run.question, answer: result.answer }];
+  await generate({ ...run, history, question: '操作流程', cached: result.summary, call: async messages => {
+    assert.deepEqual(messages.slice(0, final.length), final);
+    assert.ok(messages[1].content.includes(result.summary));
+    assert.match(messages.at(-1).content, /相关原文[\s\S]+操作流程/);
+    assert.ok(!messages.at(-1).content.includes(result.summary));
     return '追问结果';
   } });
 });

@@ -32,6 +32,8 @@
           </div>
           <label class="check"><input id="remember" type="checkbox"> 在本机记住密钥</label>
           <p>密钥保存在当前浏览器的扩展存储中，未经独立加密，不会同步。取消勾选后仅本次浏览器会话可用。</p>
+          <label class="check"><input id="includeUsage" type="checkbox"> 请求流式用量统计</label>
+          <p>DeepSeek 和 OpenAI 官方接口默认开启。服务商返回缓存数据后，回答下方会显示命中率。如果接口不支持 stream_options，请关闭此项。</p>
           <div class="row wrap"><button class="primary" type="submit">保存模型</button><button id="test" type="button">测试连接</button><button class="danger" type="button" id="delete">删除模型</button></div>
           <p>测试仅发送一条简短问候。使用时，所选模型服务商将收到提示词、相关对话以及勾选的标题与字幕，可能产生费用。请确认有权分享内容。</p>
         </form>

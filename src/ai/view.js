@@ -84,6 +84,20 @@ export function markdown(target, text, seek) {
   target.replaceChildren(frag);
 }
 
+const tokens = new Intl.NumberFormat('zh-CN').format;
+const percentage = new Intl.NumberFormat('zh-CN', { style: 'percent', maximumFractionDigits: 1 }).format;
+
+function cacheDetails({ hit, input, reported, calls }) {
+  const percent = percentage(hit / input);
+  const details = element('details', '', 'cache');
+  const scope = reported < calls ? '（部分请求）' : '';
+  const summary = element('summary', '缓存命中 ' + percent + scope + ' · 输入 ' + tokens(input) + ' Token');
+  const counts = '命中 ' + tokens(hit) + ' · 未命中 ' + tokens(input - hit) + ' Token';
+  const source = calls > 1 ? '已统计 ' + reported + ' / ' + calls + ' 次成功请求，按输入量合计。' : '';
+  details.append(summary, element('div', counts), element('div', source + '仅计服务商返回的输入统计，实际费用以账单为准。'));
+  return details;
+}
+
 export function showTurn(turn, { seek, save, retry } = {}) {
   const article = document.createElement('article');
   const bubble = element('div', turn.label + (turn.extra ? '\n' + turn.extra : ''), 'bubble');
@@ -94,6 +108,7 @@ export function showTurn(turn, { seek, save, retry } = {}) {
   article.append(bubble, header, answer);
   if (turn.answer) {
     markdown(answer, turn.answer, seek);
+    if (turn.cache) article.append(cacheDetails(turn.cache));
     const actions = element('div', '', 'tools');
     actions.append(button('复制', async () => { await navigator.clipboard.writeText(turn.answer); notify('已复制回答'); }));
     if (save) actions.append(button('保存笔记', save));

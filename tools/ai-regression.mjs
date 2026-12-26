@@ -4,6 +4,7 @@ import { cp, mkdtemp, mkdir, readFile, writeFile, rm } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
+import { model, mockModel, checkFollowup } from '../tests/fixtures/ai-model.mjs';
 
 const { chromium } = createRequire(import.meta.url)(process.env.SIDELYRIC_PLAYWRIGHT_PATH || 'playwright');
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -15,7 +16,6 @@ await mkdir(output, { recursive: true });
 await mkdir(ext);
 for (const dir of ['assets', 'src']) await cp(join(source, dir), join(ext, dir), { recursive: true });
 const manifest = JSON.parse(await readFile(join(source, 'manifest.json'), 'utf8'));
-const model = 'https://model.example.invalid';
 manifest.host_permissions.push(model + '/*'); // 无头浏览器预先授予模拟域名，避免系统弹窗。
 await writeFile(join(ext, 'manifest.json'), JSON.stringify(manifest));
 const context = await chromium.launchPersistentContext(join(temp, 'profile'), {
@@ -26,8 +26,8 @@ context.setDefaultTimeout(8000);
 const fixture = await readFile(join(root, 'tests/fixtures/player.html'), 'utf8');
 const origin = 'https://www.bilibili.com';
 const headers = { 'access-control-allow-origin': origin, 'access-control-allow-credentials': 'true' };
-let empty = false, slow = false, rejectOnce = false;
-const calls = [], errors = [];
+let empty = false;
+const errors = [];
 context.on('page', page => page.on('pageerror', error => errors.push(error.message)));
 await context.route(origin + '/**', route => route.fulfill({ contentType: 'text/html', body: fixture }));
 await context.route('https://api.bilibili.com/**', route => {
@@ -41,18 +41,8 @@ await context.route('https://api.bilibili.com/**', route => {
 await context.route('https://*.hdslb.com/**', route => route.fulfill({ headers, json: { body: [
   { from: 0, to: 5, content: '第一步读取指令' }, { from: 5, to: 14, content: '第二步执行指令' }
 ] } }));
-await context.route(model + '/**', async route => {
-  const req = route.request();
-  assert.equal(req.url(), model + '/v1/chat/completions');
-  assert.equal(req.headers().authorization, 'Bearer dummy-test-only');
-  assert.ok(!req.headers().cookie);
-  calls.push(req.postDataJSON());
-  if (rejectOnce) { rejectOnce = false; return route.fulfill({ status: 429, body: '' }); }
-  const parts = ['### 操作流程\n', '- [00:00:00] **读取指令**\n', '- [00:00:05] 执行指令'];
-  if (slow) await new Promise(resolve => setTimeout(resolve, 2500));
-  await route.fulfill({ contentType: 'text/event-stream', body: parts.map(content =>
-    'data: ' + JSON.stringify({ choices: [{ delta: { content } }] }) + '\n\n').join('') + 'data: [DONE]\n\n' }).catch(() => {});
-});
+const api = await mockModel(context);
+const { calls } = api;
 let panel, options;
 try {
   const worker = context.serviceWorkers()[0] || await context.waitForEvent('serviceworker');
@@ -85,10 +75,14 @@ try {
   console.info('PASS 下载按钮位置及 SRT / TXT 内容');
   options = await context.newPage();
   await options.goto(base + '/src/ai/options.html');
+  assert.ok(await options.locator('#includeUsage').isChecked());
   await options.locator('#base').fill(model + '/v1');
+  assert.ok(!await options.locator('#includeUsage').isChecked());
   await options.locator('#key').fill('dummy-test-only');
   await options.locator('#test').click();
   await options.locator('#notice').filter({ hasText: '连接成功' }).waitFor();
+  assert.equal(calls[0].stream_options, undefined);
+  await options.locator('#includeUsage').check();
   await options.getByText('保存模型', { exact: true }).click();
   await options.locator('#notice').filter({ hasText: '模型已保存' }).waitFor();
   await options.evaluate(() => {
@@ -116,6 +110,8 @@ try {
   const prompt = calls.at(-1).messages.at(-1).content;
   for (const word of ['计算机组成原理', '操作', '[00:00:05] 第二步执行指令', '附上时间点']) assert.ok(prompt.includes(word));
   assert.equal(await panel.locator('.seek').count(), 2);
+  assert.deepEqual(calls.at(-1).stream_options, { include_usage: true });
+  assert.match(await panel.locator('.cache summary').innerText(), /缓存命中 0%/);
   await panel.screenshot({ path: join(output, 'ai-panel.png') });
   await panel.locator('.seek').last().click();
   await player.waitForFunction(() => document.querySelector('#bilibili-player video').currentTime === 5);
@@ -138,7 +134,11 @@ try {
   await panel.locator('#question').fill('解释第二步');
   await panel.locator('#send').click();
   await panel.locator('article:nth-child(2) .tools').waitFor();
-  assert.equal(calls.at(-1).messages[2].role, 'assistant');
+  checkFollowup(calls);
+  const cache = panel.locator('article:nth-child(2) .cache');
+  await cache.locator('summary').click();
+  assert.match(await cache.innerText(), /缓存命中 80% · 输入 1,280 Token[\s\S]+命中 1,024 · 未命中 256/);
+  await panel.screenshot({ path: join(output, 'ai-cache.png') });
   assert.ok((await readNote()).includes('解释第二步'));
   const note = await readNote();
   assert.ok(note.includes('手工修改的内容'));
@@ -150,6 +150,7 @@ try {
   await panel.locator('#question').fill('这条先不要保存');
   await panel.locator('#send').click();
   await panel.locator('article:nth-child(3) .tools').waitFor();
+  checkFollowup(calls);
   assert.equal(await readNote(), note);
   await panel.getByText('保存笔记', { exact: true }).click();
   await panel.locator('#feedback').filter({ hasText: '已保存到' }).waitFor();
@@ -158,12 +159,14 @@ try {
   await panel.reload();
   await ready();
   await panel.locator('article:nth-child(2) .tools').waitFor();
+  assert.match(await cache.innerText(), /缓存命中 80%/);
+  console.info('PASS 三轮请求前缀一致、缓存命中统计、展开详情及重开恢复');
   await panel.getByText('自定义测试', { exact: true }).click();
   await panel.locator('.bubble').filter({ hasText: '自定义测试' }).waitFor();
   await panel.locator('article .tools').waitFor();
   assert.equal(calls.at(-1).messages.length, 2);
   assert.ok(calls.at(-1).messages.at(-1).content.includes('只回答主要步骤'));
-  slow = true;
+  api.slow = true;
   await panel.locator('#buttons button').first().click();
   await panel.locator('#stop').waitFor();
   await panel.locator('#stop').click();
@@ -176,7 +179,7 @@ try {
   empty = true;
   await player.goto(video + '?p=2');
   await panel.locator('#part').filter({ hasText: 'P2' }).waitFor();
-  slow = false;
+  api.slow = false;
   assert.equal(await panel.locator('article').count(), 0);
   const before = calls.length;
   await panel.locator('#buttons button').first().click();
@@ -187,6 +190,7 @@ try {
   await panel.locator('#send').click();
   await panel.locator('article .tools').waitFor();
   assert.ok(!JSON.stringify(calls.at(-1)).includes('第一步读取指令'));
+  assert.equal(await panel.locator('.cache').count(), 0);
   console.info('PASS 换 P 隔离、空字幕阻断、纯文本提问');
   await panel.locator('#history').click();
   await panel.locator('#records .row').first().waitFor();
@@ -215,7 +219,7 @@ try {
   await panel.locator('#confirm [value="cancel"]').click();
   await panel.locator('#feedback').filter({ hasText: '已停止' }).waitFor();
   assert.equal(calls.length, prior);
-  rejectOnce = true;
+  api.rejectOnce = true;
   await panel.locator('#buttons button').first().click();
   await panel.locator('#accept').click();
   await panel.locator('#accept').filter({ hasText: '重试此段' }).click();
@@ -223,6 +227,14 @@ try {
   assert.deepEqual(calls[prior], calls[prior + 1]);
   assert.ok(calls.length > prior + 3);
   assert.ok(calls.at(-1).messages.at(-1).content.includes('合并去重'));
+  const successes = calls.length - prior - 1;
+  assert.ok((await panel.locator('.cache').textContent()).includes(successes + ' / ' + successes + ' 次成功请求'));
+  await panel.locator('#question').fill('重点内容');
+  await panel.locator('#send').click();
+  await panel.locator('article:nth-child(2) .tools').waitFor();
+  assert.equal(calls.length, prior + successes + 2);
+  checkFollowup(calls);
+  assert.match(calls.at(-1).messages.at(-1).content, /相关原文/);
   console.info('PASS 本地导入长视频，取消零调用、分段失败重试、最终汇总');
   assert.deepEqual(errors, []);
 } catch (error) {

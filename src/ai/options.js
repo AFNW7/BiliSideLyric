@@ -1,5 +1,5 @@
 import { get, set, profiles, saveProfiles, commands } from './storage.js';
-import { deepseek, validate, access, complete, endpoint } from './client.js';
+import { deepseek, validate, access, complete, endpoint, defaultUsage } from './client.js';
 import { defaults } from './prompts.js';
 import { flushPending } from './notes.js';
 
@@ -33,6 +33,7 @@ function display(id) {
   const item = list.find(p => p.id === id) || deepseek;
   for (const field of ['base', 'name', 'model', 'context', 'key']) $(field).value = item[field] || '';
   $('remember').checked = item.remember;
+  $('includeUsage').checked = item.includeUsage ?? defaultUsage(item.base);
   $('preferred').checked = id === preferred || !list.length;
   $('preferred').disabled = $('preferred').checked;
   $('delete').disabled = !id;
@@ -42,11 +43,14 @@ $('profiles').onchange = () => display($('profiles').value);
 $('add').onclick = () => { display(''); $('name').select(); };
 $('base').oninput = () => {
   const old = list.find(p => p.id === $('profiles').value);
-  if (old && $('key').value === old.key && $('base').value.trim() !== old.base) $('key').value = '';
+  const base = $('base').value.trim();
+  if (old && $('key').value === old.key && base !== old.base) $('key').value = '';
+  $('includeUsage').checked = (base === old?.base ? old.includeUsage : undefined) ?? defaultUsage(base);
 };
 
 async function readProfile() {
   const item = { id: $('profiles').value || crypto.randomUUID(), remember: $('remember').checked, context: Number($('context').value) };
+  item.includeUsage = $('includeUsage').checked;
   for (const field of ['base', 'name', 'model', 'key']) item[field] = $(field).value.trim();
   validate(item);
   const old = list.find(p => p.id === item.id);

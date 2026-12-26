@@ -1,5 +1,6 @@
 import { complete, validate } from './client.js';
 import { generate } from './prompts.js';
+import { combineUsage } from './usage.js';
 import { verify } from './connection.js';
 import { save, get } from './storage.js';
 import { archive } from './notes.js';
@@ -38,6 +39,7 @@ export async function run({ profile, video, previous, spec, signal }) {
     await verify(video);
     signal.throwIfAborted();
   };
+  const reports = [];
   const result = await generate({
     profile, question: spec.question, history: thread.turns, video,
     cached: video?.partial ? '' : thread.summary,
@@ -49,7 +51,7 @@ export async function run({ profile, video, previous, spec, signal }) {
         notify(progress || '正在生成回答…');
         if (final) target.replaceChildren();
         try {
-          return await complete(profile, messages, max, signal, final ? stream : undefined);
+          return await complete(profile, messages, max, signal, final ? stream : undefined, usage => reports.push(usage));
         } catch (error) {
           signal.throwIfAborted();
           if (!progress || !await confirmAction(progress + ' 失败', error.message + '。重试可能产生额外费用。', '重试此段')) throw error;
@@ -59,6 +61,7 @@ export async function run({ profile, video, previous, spec, signal }) {
   });
   await check();
   turn.answer = result.answer;
+  turn.cache = combineUsage(reports);
   turn.time = Date.now();
   turn.pending = !!await get('auto');
   signal.throwIfAborted();

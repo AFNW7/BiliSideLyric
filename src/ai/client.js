@@ -1,3 +1,5 @@
+import { cacheUsage } from './usage.js';
+
 export const deepseek = {
   name: 'DeepSeek', base: 'https://api.deepseek.com', model: 'deepseek-flash', context: 64000, remember: true
 };
@@ -14,6 +16,12 @@ export function endpoint(base) {
 
 export function access(base) {
   return { origins: ['https://' + endpoint(base).hostname + '/*'] };
+}
+
+// 部分兼容接口拒绝 stream_options，默认只对明确支持的服务开启。
+export function defaultUsage(base) {
+  try { return ['api.deepseek.com', 'api.openai.com'].includes(endpoint(base).hostname); }
+  catch { return false; }
 }
 
 export function validate(profile) {
@@ -43,10 +51,12 @@ function choice(data) {
 }
 
 /** 兼容标准 SSE 和直接返回 JSON 的服务，忽略推理字段及心跳。 */
-export async function readAnswer(response, emit) {
-  let answer = '';
+export async function readAnswer(response, emit, report) {
+  let answer = '', usage = null;
   const append = data => {
     const text = choice(data);
+    // 有些接口在结束标记前单独发送空 choices 的统计块，也可能多次返回累计值。
+    if (data?.usage) usage = cacheUsage(data.usage) ?? usage;
     if (text) { answer += text; emit(text); }
   };
   if (response.headers.get('content-type')?.includes('application/json')) {
@@ -74,14 +84,16 @@ export async function readAnswer(response, emit) {
     if (!finished) throw new Error('模型响应中断，未保存不完整的回答');
   }
   if (!answer.trim()) throw new Error('没有收到有效回答，请检查接口是否支持 Chat Completions');
+  report?.(usage);
   return answer;
 }
 
-export async function complete(profile, messages, maxTokens, signal, emit = () => {}) {
+export async function complete(profile, messages, maxTokens, signal, emit = () => {}, report) {
   validate(profile);
   const url = endpoint(profile.base);
   if (!await chrome.permissions.contains(access(profile.base))) throw new Error('接口权限已失效，请在 AI 设置中重新保存模型');
   const body = { model: profile.model, messages, stream: true, max_tokens: maxTokens };
+  if (profile.includeUsage ?? defaultUsage(profile.base)) body.stream_options = { include_usage: true };
   if (url.hostname === 'api.deepseek.com' && profile.model !== 'deepseek-reasoner') body.thinking = { type: 'disabled' };
   const timer = AbortSignal.timeout(240000);
   const controller = new AbortController();
@@ -96,7 +108,7 @@ export async function complete(profile, messages, maxTokens, signal, emit = () =
       body: JSON.stringify(body), signal: controller.signal
     });
     if (!response.ok) throw new Error(errors[response.status] || '模型服务返回 HTTP ' + response.status);
-    return await readAnswer(response, emit);
+    return await readAnswer(response, emit, report);
   } catch (error) {
     if (signal.aborted) throw signal.reason;
     if (timer.aborted) throw new Error('模型响应超时，请稍后重试');
