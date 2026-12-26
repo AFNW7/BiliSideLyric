@@ -21,6 +21,11 @@ async function playerURLs(info) {
 }
 
 chrome.runtime.onMessage.addListener((message, sender, respond) => {
+  if (message?.type === 'SL_OPEN_AI' && sender.id === chrome.runtime.id && sender.tab && sender.frameId === 0) {
+    chrome.sidePanel.open({ windowId: sender.tab.windowId })
+      .then(() => respond({ ok: true })).catch(() => respond({ ok: false }));
+    return true;
+  }
   if (sender.id !== chrome.runtime.id || !['SL_FETCH', 'SL_RESOLVE', 'SL_PLAYER_URLS'].includes(message?.type)) return false;
   const task = message.type === 'SL_FETCH' ? fetchJSON(message.url) :
     message.type === 'SL_RESOLVE' ? resolveVideo(message.href, message.hint) : playerURLs(message.info);

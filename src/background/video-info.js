@@ -29,7 +29,8 @@ export async function resolveVideo(href, hint = {}) {
     const selected = episode[1] === 'ep' ? episodes.find(item => String(item.id) === episode[2]) : episodes.find(item => String(item.cid) === String(hint.player?.cid));
     if (!selected?.cid) throw new Error(response.message || '暂时无法读取番剧信息');
     if (hint.player && (String(hint.player.cid) !== String(selected.cid) || String(hint.player.aid) !== String(selected.aid))) throw new Error('播放器正在切换剧集，请稍后重试');
-    return { aid: selected.aid, cid: selected.cid, bvid: selected.bvid, title: `${data.title} · ${selected.long_title || selected.title}`, episodeKey: episode[0] };
+    return { aid: selected.aid, cid: selected.cid, bvid: selected.bvid, title: `${data.title} · ${selected.long_title || selected.title}`,
+      episodeKey: selected.id ? '/bangumi/play/ep' + selected.id : episode[0] };
   }
   throw new Error('支持投稿视频与番剧播放页');
 }

@@ -14,7 +14,15 @@ export class OverlayUI {
       <div class="sl-toolbar" role="toolbar" aria-label="旁白控制条">
         <button type="button" class="sl-brand-button" data-action="settings" aria-label="打开旁白设置" title="旁白设置">${icon('mark')}<span>旁白</span></button>
         <span class="sl-toolbar-divider"></span>
-        <button type="button" data-action="toggle" aria-label="显示或隐藏歌词" title="显示 / 隐藏 · Alt+L">${icon('eye')}</button>
+        <button type="button" data-action="ai" aria-label="打开 AI 学习助手" title="AI 总结与提问">✦ AI</button>
+        <div class="sl-download-stack">
+          <button type="button" data-action="toggle" aria-label="显示或隐藏歌词" title="显示 / 隐藏 · Alt+L">${icon('eye')}</button>
+          <button type="button" data-action="download" aria-label="下载字幕" aria-haspopup="menu" aria-expanded="false" title="下载字幕" disabled>${icon('download')}</button>
+          <div class="sl-download-menu" hidden role="menu" aria-label="选择字幕下载格式">
+            <button type="button" data-action="download-srt" role="menuitem">带时间（SRT）</button>
+            <button type="button" data-action="download-text" role="menuitem">纯文本（TXT）</button>
+          </div>
+        </div>
         <button type="button" class="sl-drag" aria-label="拖动调整边缘留白，双击复位" title="拖动调整边缘留白 · 双击复位">${icon('grip')}</button>
       </div>
       <div class="sl-hint" role="status"><span class="sl-hint-mark">${icon('mark')}</span><div class="sl-hint-copy"><strong></strong><small></small></div><div class="sl-hint-actions"><button type="button" data-action="retry">重新获取</button><button type="button" data-action="capture">采集已开启字幕</button><button type="button" data-action="import">导入字幕</button></div></div>
@@ -25,11 +33,14 @@ export class OverlayUI {
       </section>
       <input class="sl-file" type="file" accept=".srt,.lrc" hidden>`;
     shadow.append(root);
+    root.querySelector('[data-action="ai"]').hidden = !globalThis.chrome?.runtime?.id;
     this.root = root;
     this.panel = root.querySelector('.sl-panel');
     this.viewport = root.querySelector('.sl-viewport');
     this.track = root.querySelector('.sl-track');
     this.hint = root.querySelector('.sl-hint');
+    this.downloadButton = root.querySelector('[data-action="download"]');
+    this.downloadMenu = root.querySelector('.sl-download-menu');
     this.notice = document.createElement('div');
     this.notice.id = 'sidelyric-notice';
     this.notice.style.cssText = 'all:initial!important;display:block!important;visibility:hidden!important;position:fixed!important;bottom:12px!important;z-index:1000!important;box-sizing:border-box!important;';
@@ -60,6 +71,7 @@ export class OverlayUI {
     });
     root.addEventListener('click', event => {
       const button = event.target.closest('[data-action]');
+      if (button?.dataset.action === 'ai' && !event.isTrusted) return;
       if (button && !button.closest('.sl-settings')) this.action(button.dataset.action);
       this.poke();
     });
@@ -92,6 +104,15 @@ export class OverlayUI {
       if (!this.panel.hidden) this.panel.querySelector('button').focus({ preventScroll: true });
     } else if (action === 'close') this.close();
     else if (action === 'import') this.root.querySelector('.sl-file').click();
+    else if (action === 'download') {
+      this.downloadMenu.hidden = !this.downloadMenu.hidden;
+      this.downloadButton.setAttribute('aria-expanded', String(!this.downloadMenu.hidden));
+    }
+    else if (action === 'download-srt' || action === 'download-text') {
+      this.downloadMenu.hidden = true;
+      this.downloadButton.setAttribute('aria-expanded', 'false');
+      this.handlers.onAction('download', action === 'download-srt' ? 'srt' : 'text');
+    }
     else this.handlers.onAction(action, value);
   }
 
@@ -144,6 +165,9 @@ export class OverlayUI {
     this.hint.hidden = status.phase === 'ready';
     this.hint.querySelector('[data-action="retry"]').hidden = status.phase === 'loading';
     this.hint.querySelector('[data-action="capture"]').hidden = !['empty', 'error'].includes(status.phase) || status.source === '实时采集';
+    this.downloadButton.disabled = status.phase !== 'ready' || !status.count;
+    if (this.downloadButton.disabled) { this.downloadMenu.hidden = true; this.downloadButton.setAttribute('aria-expanded', 'false'); }
+    this.downloadButton.title = this.downloadButton.disabled ? '字幕加载后可下载' : '下载字幕';
     this.positionNotice();
   }
   destroy() { clearTimeout(this.idleTimer); this.notice.remove(); }

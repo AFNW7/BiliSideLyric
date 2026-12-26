@@ -18,7 +18,7 @@ const origin = 'https://www.bilibili.com';
 const headers = { 'access-control-allow-origin': origin, 'access-control-allow-credentials': 'true' };
 const signedURL = 'https://aisubtitle.hdslb.com/bfs/ai_subtitle/prod/1795000000abcdef?auth_key=1795000000-0-0-signature&sign=A%2FB%3D';
 const context = await chromium.launchPersistentContext(profile, {
-  channel: 'msedge', headless: true,
+  channel: 'msedge', headless: true, viewport: { width: 1440, height: 1000 },
   args: [`--disable-extensions-except=${extensionRoot}`, `--load-extension=${extensionRoot}`, '--no-first-run']
 });
 const requests = [];

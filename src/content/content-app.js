@@ -4,6 +4,8 @@ import { Renderer } from './renderer.js';
 import { SubtitleSource } from './subtitle-source.js';
 import { getVideo, getDOMSubtitle, getDOMIdentity, pageKey } from './selectors.js';
 import { askPage } from './page-bridge.js';
+import { downloadSubtitle } from './exporters.js';
+import { aiSource } from './ai-source.js';
 
 /** 绑定播放器生命周期；同一播放器只保留一个动画循环与观察器。 */
 export async function start() {
@@ -20,6 +22,14 @@ export async function start() {
   const preview = patch => { settings = normalizeSettings({ ...settings, ...patch }); renderer.updateSettings(settings); };
   const commit = patch => saveSettings(patch).catch(() => source.update({ detail: '设置保存失败，请重新打开扩展后再试' }));
   const action = async (name, value) => {
+    if (name === 'ai') {
+      const result = await chrome.runtime.sendMessage({ type: 'SL_OPEN_AI' }).catch(() => null);
+      if (!result?.ok) {
+        renderer.ui.root.querySelector('[data-action="ai"]').title = '请从扩展弹窗打开 AI 助手';
+        renderer.ui.root.querySelector('[data-action="ai"]').focus();
+      }
+      return;
+    }
     try {
       if (name === 'toggle') { preview({ enabled: !settings.enabled }); await commit({ enabled: settings.enabled }); }
       else if (name === 'retry') await source.start();
@@ -27,6 +37,7 @@ export async function start() {
       else if (name === 'restore') await source.restore();
       else if (name === 'capture') source.enableDOM();
       else if (name === 'import-file') await source.importFile(value);
+      else if (name === 'download') downloadSubtitle(source.cues, source.status.title || document.title, value);
     } catch (error) { source.update({ phase: 'error', message: error.message, detail: '请换一个字幕文件，或重新获取在线字幕' }); }
   };
   const renderer = new Renderer(settings, { onPreview: preview, onCommit: commit, onAction: action });
@@ -110,6 +121,12 @@ export async function start() {
 
   const messages = (message, sender, respond) => {
     if (sender.id !== chrome.runtime.id) return false;
+    if (['SL_AI_STATUS', 'SL_AI_SNAPSHOT', 'SL_AI_VERIFY', 'SL_AI_SEEK'].includes(message?.type)) {
+      if (sender.url !== chrome.runtime.getURL('src/ai/panel.html')) return false;
+      aiSource(source, video, message).then(data => respond({ ok: true, data }))
+        .catch(error => respond({ ok: false, error: error.message }));
+      return true;
+    }
     if (message?.type === 'SL_GET_STATUS') { respond({ ...source.status, settings, connected: !!video, href: location.href }); return false; }
     if (message?.type === 'SL_PREVIEW_SETTINGS') { preview(message.patch); respond({ ok: true }); return false; }
     if (message?.type === 'SL_ACTION') { action(message.action, message.value).then(() => respond({ ok: true })); return true; }

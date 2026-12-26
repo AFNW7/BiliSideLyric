@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>旁白 · AI 学习助手</title>
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="panel.css">
+</head>
+<body>
+  <header class="row">
+    <img src="../../assets/icon-32.png" width="28" height="28" alt="">
+    <h1>旁白 <span>AI</span></h1>
+    <button class="plain" id="jump">指令</button>
+    <button class="plain" id="history">历史</button>
+    <button class="plain" id="settings">设置</button>
+    <button id="new" title="新建对话" aria-label="新建对话">＋</button>
+  </header>
+  <main id="scroll">
+    <section id="video">
+      <div class="row"><span id="status">正在连接播放器</span><span id="part"></span></div>
+      <h2 id="title">在 B 站打开一个视频</h2>
+      <div id="source"></div>
+    </section>
+    <div class="row model"><select id="models" aria-label="选择 AI 模型"></select><button class="plain" id="config">配置模型</button></div>
+    <section id="shortcuts">
+      <div class="row"><h3>快捷指令</h3><button class="plain" id="edit">编辑</button></div>
+      <div id="buttons"></div>
+      <p id="tip">点击指令将把标题、字幕和提示词发送给所选模型，可能产生费用。</p>
+    </section>
+    <div id="messages"></div>
+  </main>
+  <footer>
+    <div id="feedback" role="status" hidden></div>
+    <form id="compose">
+      <textarea id="question" rows="2" placeholder="输入问题，或为快捷指令补充要求…" aria-label="输入问题" maxlength="12000"></textarea>
+      <div class="row">
+        <label class="check" title="关闭后发起不含字幕的独立对话"><input type="checkbox" id="attach" checked>携带当前字幕</label>
+        <button class="primary" type="submit" id="send" title="Enter 发送，Shift + Enter 换行">发送 ↑</button>
+        <button type="button" id="stop" hidden>停止生成</button>
+      </div>
+    </form>
+    <div class="row foot"><span id="storage">本机历史</span><button class="plain" id="folder">笔记目录</button></div>
+  </footer>
+  <dialog id="library">
+    <div class="row"><h2>对话历史</h2><button id="clear" class="plain">清空</button><button id="close" aria-label="关闭历史">×</button></div>
+    <div id="records"></div>
+  </dialog>
+  <dialog id="confirm">
+    <h2 id="confirmTitle"></h2>
+    <p id="detail"></p>
+    <form method="dialog" class="row"><button value="cancel">取消</button><button class="primary" id="accept" value="ok">继续</button></form>
+  </dialog>
+  <script type="module" src="panel.js"></script>
+</body>
+</html>

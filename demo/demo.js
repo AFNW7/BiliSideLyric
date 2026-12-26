@@ -2,6 +2,7 @@ import { Renderer } from '../src/content/renderer.js';
 import { DEFAULTS, normalizeSettings } from '../src/shared/settings.js';
 import { createSettingsView } from '../src/shared/settings-view.js';
 import { parseSubtitle } from '../src/content/importers.js';
+import { downloadSubtitle } from '../src/content/exporters.js';
 
 const sample = [
   [0, 7, '我们总在追赶下一站'],
@@ -28,6 +29,7 @@ const preview = patch => {
 };
 const commit = () => localStorage.setItem('sidelyric-demo', JSON.stringify(settings));
 const action = async (name, file) => {
+  if (name === 'download') downloadSubtitle(renderer.cues, '旁白演示', file);
   if (name === 'toggle') { preview({ enabled: !settings.enabled }); commit(); }
   if (name === 'import') document.querySelector('#import-file').click();
   if (name === 'retry' || name === 'restore') renderer.setTimeline(sample);

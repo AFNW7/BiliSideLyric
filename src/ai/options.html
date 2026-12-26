@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>旁白 · AI 设置</title>
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <header class="row"><img src="../../assets/icon-48.png" width="36" height="36" alt=""><strong>旁白 <small>SideLyric</small></strong><span>AI 学习助手</span></header>
+  <main>
+    <nav>
+      <h1>AI 设置</h1>
+      <a href="#models">模型连接</a><a href="#folder">笔记目录</a><a href="#actions">快捷指令</a>
+    </nav>
+    <div class="sections">
+      <section id="models">
+        <h2>模型连接</h2>
+        <p>支持 DeepSeek 和 OpenAI Chat Completions 兼容接口。保存时仅申请所填站点的访问权限。</p>
+        <div class="row"><select id="profiles" aria-label="已有模型"></select><button id="add">＋ 新增模型</button></div>
+        <form id="profile">
+          <div class="pair">
+            <label>配置名称<input id="name" required maxlength="50"></label>
+            <label>模型 ID<input id="model" required maxlength="180"></label>
+          </div>
+          <label>Base URL<input id="base" required type="url" placeholder="https://api.deepseek.com" autocomplete="off"></label>
+          <label>API Key<input id="key" required type="password" autocomplete="off" placeholder="粘贴模型服务商的 API Key"></label>
+          <div class="pair">
+            <label>上下文容量（tokens）<input id="context" type="number" min="4096" max="2000000" required></label>
+            <label class="check"><input type="checkbox" id="preferred"> 设为默认模型</label>
+          </div>
+          <label class="check"><input id="remember" type="checkbox"> 在本机记住密钥</label>
+          <p>密钥保存在当前浏览器的扩展存储中，未经独立加密，不会同步。取消勾选后仅本次浏览器会话可用。</p>
+          <div class="row wrap"><button class="primary" type="submit">保存模型</button><button id="test" type="button">测试连接</button><button class="danger" type="button" id="delete">删除模型</button></div>
+          <p>测试仅发送一条简短问候。使用时，所选模型服务商将收到提示词、相关对话以及勾选的标题与字幕，可能产生费用。请确认有权分享内容。</p>
+        </form>
+      </section>
+      <section id="folder">
+        <h2>笔记目录</h2>
+        <p>选择本机文件夹，按视频归档 Markdown 笔记。每次总结新建文件，后续追问追加到同一文件。</p>
+        <div class="row wrap"><button id="choose">选择目录</button><span id="directory">尚未设置</span></div>
+        <label class="check"><input type="checkbox" id="auto"> 回答完成后自动保存 Markdown</label>
+        <p>关闭后仍保留插件内历史，可手动保存。重启后浏览器可能要求重新授权。补写仅包含之前开启自动保存时未写入的回答。</p>
+        <div class="row wrap"><button id="authorize">授权并补写待保存笔记</button><button id="forget">取消目录关联</button></div>
+      </section>
+      <section id="actions">
+        <h2>快捷指令</h2>
+        <p>点击快捷按钮将发起新对话，自动附带当前字幕和输入框中的补充要求。</p>
+        <div id="list"></div>
+        <form id="command">
+          <label>按钮名称<input id="label" maxlength="24" required placeholder="例如，总结流程"></label>
+          <label>预设提示词<textarea id="prompt" maxlength="8000" required rows="5" placeholder="希望 AI 怎样分析这段视频？"></textarea></label>
+          <div class="row"><button class="primary" id="submit">添加指令</button><button type="button" id="cancel" hidden>取消编辑</button><button type="button" id="reset">恢复预设</button></div>
+        </form>
+      </section>
+    </div>
+  </main>
+  <div role="status" id="notice" hidden></div>
+  <script type="module" src="options.js"></script>
+</body>
+</html>

@@ -23,9 +23,16 @@
 .sl-line.is-current .sl-text.sl-timed-scroll { will-change: transform; }
 .sl-root[data-mode="clip"] .sl-line.is-current .sl-text { display: block; overflow: hidden; text-overflow: ellipsis; }
 .sl-root[data-mode="wrap"] .sl-text, .sl-root[data-mode="wrap"] .sl-line.is-current .sl-text { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; white-space: pre-line; overflow: hidden; overflow-wrap: anywhere; }
-.sl-toolbar { position: absolute; top: 14px; left: var(--sl-edge, 24px); display: flex; align-items: center; gap: 3px; height: 34px; padding: 3px 5px; border: 1px solid #ffffff18; border-radius: 10px; background: #0d1727e8; box-shadow: 0 4px 20px #0002; opacity: 0; transition: opacity 180ms; }
+.sl-toolbar { position: absolute; top: 14px; left: var(--sl-edge, 24px); display: flex; align-items: center; gap: 3px; min-height: 34px; padding: 3px 5px; border: 1px solid #ffffff18; border-radius: 10px; background: #0d1727e8; box-shadow: 0 4px 20px #0002; opacity: 0; transition: opacity 180ms; }
 .sl-toolbar button { display: flex; align-items: center; justify-content: center; width: 27px; height: 26px; border-radius: 6px; background: none; padding: 3px; }
-.sl-toolbar button:hover { background: #ffffff12; }
+.sl-toolbar button:hover:not(:disabled) { background: #ffffff12; }
+.sl-toolbar button:disabled { cursor: not-allowed; opacity: .35; }
+.sl-download-stack { position: relative; display: flex; flex-direction: column; gap: 1px; }
+.sl-download-stack > button { flex: none; }
+.sl-toolbar [data-action="ai"] { width: 40px; color: #a5efdd; font-size: 12px; font-weight: 600; }
+.sl-root[data-placement="right"] .sl-download-menu { right: 33px; left: auto; }
+.sl-download-menu { position: absolute; top: 27px; left: 33px; display: grid; gap: 3px; min-width: 126px; padding: 5px; border: 1px solid #ffffff18; border-radius: 8px; background: #0d1727f5; box-shadow: 0 8px 24px #0005; pointer-events: auto; }
+.sl-download-menu button { width: auto; height: 27px; padding: 3px 8px; justify-content: flex-start; font-size: 11px; white-space: nowrap; }
 .sl-toolbar .sl-brand-button { width: auto; gap: 4px; padding: 3px 6px; color: #b4efdf; }
 .sl-brand-button span { font-size: 12px; font-weight: 600; }
 .sl-toolbar-divider { width: 1px; height: 14px; background: #ffffff16; margin: 0 3px; }
@@ -36,6 +43,7 @@
 .sl-root[data-placement="right"] .sl-toolbar { left: auto; right: var(--sl-edge, 24px); }
 .sl-root[data-placement="right"] .sl-panel { left: auto; right: max(10px, min(var(--sl-edge, 24px), calc(100% - 340px))); }
 .sl-panel header { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; border-bottom: 1px solid #ffffff0a; flex: none; }
+.sl-root .sl-panel { top: 80px; max-height: calc(100% - 92px); }
 .sl-panel header > span { display: flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 600; }
 .sl-panel header > span > svg { color: #9be9d6; }
 .sl-panel header small { font-size: 8px; color: #6f8e94; letter-spacing: 2px; font-weight: 400; margin-left: 4px; }

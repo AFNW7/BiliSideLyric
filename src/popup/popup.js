@@ -2,8 +2,17 @@ import { loadSettings, saveSettings, watchSettings } from '../content/settings-b
 import { createSettingsView } from '../shared/settings-view.js';
 
 let tab;
+const windowId = (await chrome.windows.getCurrent()).id;
 let statusTimer;
 const notice = document.querySelector('#notice');
+document.querySelector('.version').textContent = chrome.runtime.getManifest().version;
+document.querySelector('#ai-options').onclick = () => chrome.runtime.openOptionsPage();
+document.querySelector('#open-ai').onclick = async () => {
+  try {
+    await chrome.sidePanel.open({ windowId });
+    window.close();
+  } catch { tell('请在 Edge 侧栏中打开旁白 AI，或检查浏览器是否支持侧栏。'); }
+};
 function tell(message) { notice.textContent = message; notice.hidden = !message; }
 async function send(message) {
   if (!tab?.id) throw new Error('先在当前标签页打开一个 B 站视频');

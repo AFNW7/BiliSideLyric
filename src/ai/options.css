@@ -1,0 +1,35 @@
+html { scroll-padding-top: 22px; }
+body { background: radial-gradient(ellipse at 60% 0, #1f373b55, transparent 550px), var(--bg); }
+header, main { width: min(920px, 95%); margin: auto; }
+header { padding: 26px 8px; }
+header strong { font-size: 17px; }
+header span { margin-left: auto; color: var(--muted); font-size: 13px; }
+main { display: grid; grid-template-columns: 175px minmax(0, 1fr); gap: 30px; align-items: start; padding-bottom: 80px; }
+nav { position: sticky; top: 24px; display: grid; gap: 4px; }
+nav h1 { padding: 12px; }
+nav a { color: var(--muted); text-decoration: none; padding: 9px 13px; border-radius: 9px; }
+nav a:hover, nav a.active { color: var(--mint); background: #89e1c910; }
+.sections, section, form, #list, label { display: grid; gap: 18px; min-width: 0; }
+section { padding: clamp(18px, 4vw, 32px); background: var(--layer); border: 1px solid var(--line); border-radius: 18px; }
+label, #list { gap: 7px; }
+label { color: #c6d5de; font-size: 13px; }
+input, textarea { color: #edf3f6; font-size: 14px; }
+p { font-size: 13px; }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: center; }
+#profiles { flex: 1; }
+#profile { gap: 14px; }
+#profile p { margin-top: -6px; }
+#directory { color: var(--mint); overflow-wrap: anywhere; }
+#list .row { padding: 8px 10px; background: #111c25; border-radius: 10px; gap: 5px; }
+#list span { flex: 1; overflow-wrap: anywhere; }
+#list button { font-size: 13px; padding: 3px 8px; }
+#reset, #delete { margin-left: auto; }
+#notice { position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%); background: #203c3b; border: 1px solid #426762; color: #c7f9ee; padding: 12px 20px; border-radius: 12px; box-shadow: 0 10px 30px #0004; }
+#notice.error { background: #483536; border-color: #995f58; color: #ffd5cc; }
+@media (max-width: 680px) {
+  main { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  nav { position: static; display: flex; justify-content: space-around; }
+  nav h1 { display: none; }
+  .pair { grid-template-columns: 1fr; }
+  button { font-size: 12px; padding: 7px; }
+}

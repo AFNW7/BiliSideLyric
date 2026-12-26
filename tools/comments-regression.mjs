@@ -23,6 +23,10 @@ try {
     try {
       for (const url of urls) {
         const page = await context.newPage();
+        // 独立未登录配置有时会弹出登录提示，用站点自己的关闭按钮继续验证。
+        await page.addLocatorHandler(page.locator('.bili-mini-mask:visible').first(), async () => {
+          await page.locator('.bili-mini-close-icon:visible, .bili-mini-close:visible, .bili-mini-mask [class*="close"]:visible').first().click({ timeout: 3000 });
+        });
         const errors = [], replies = [];
         page.on('pageerror', error => errors.push(error.message));
         page.on('response', async response => {
@@ -31,8 +35,8 @@ try {
         });
         try {
           await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 30000 });
-          await page.locator('video').waitFor({ state: 'attached' });
-          await page.locator('video').evaluate(video => video.pause());
+          await page.locator('#bilibili-player video').waitFor({ state: 'attached' });
+          await page.locator('#bilibili-player video').evaluate(video => video.pause());
           await page.locator('bili-comments').waitFor({ state: 'attached', timeout: 20000 });
           await page.locator('bili-comments').scrollIntoViewIfNeeded();
           await page.locator('bili-comment-thread-renderer').first().waitFor({ timeout: 20000 });
@@ -77,8 +81,8 @@ async function checkSeries(page) {
   const waitPlayer = async bvid => {
     await page.waitForURL(url => url.pathname.includes(bvid), { timeout: 20000 });
     await page.waitForFunction(bvid => window.player?.getManifest?.()?.bvid === bvid, bvid, { timeout: 20000 });
-    await page.waitForFunction(() => { const video = document.querySelector('video'); return video && Number.isFinite(video.duration) && video.duration > 1 && video.readyState >= 2; });
-    await page.locator('video').evaluate(video => video.pause());
+    await page.waitForFunction(() => { const video = document.querySelector('#bilibili-player video'); return video && Number.isFinite(video.duration) && video.duration > 1 && video.readyState >= 2; });
+    await page.locator('#bilibili-player video').evaluate(video => video.pause());
     await page.locator('#bilibili-player').hover();
   };
   await page.locator(`.pod-item[data-key="${target}"]`).click();
@@ -91,14 +95,14 @@ async function checkSeries(page) {
 }
 
 async function checkAutoplay(page) {
-  await page.waitForFunction(() => { const video = document.querySelector('video'); return video && Number.isFinite(video.duration) && video.duration > 1 && video.readyState >= 2; });
+  await page.waitForFunction(() => { const video = document.querySelector('#bilibili-player video'); return video && Number.isFinite(video.duration) && video.duration > 1 && video.readyState >= 2; });
   const before = await page.evaluate(() => window.player.getManifest().p);
   assert.equal(before, 1);
   // 让真实媒体播放到结束，使用站点自身的 ended 链路自动切 P。
-  await page.locator('video').evaluate(async video => { video.currentTime = video.duration - 0.5; video.muted = true; await video.play(); });
+  await page.locator('#bilibili-player video').evaluate(async video => { video.currentTime = video.duration - 0.5; video.muted = true; await video.play(); });
   await page.waitForFunction(() => window.player?.getManifest?.().p === 2, null, { timeout: 20000 });
   await page.waitForURL(url => url.searchParams.get('p') === '2', { timeout: 10000 });
-  await page.locator('video').evaluate(video => video.pause());
+  await page.locator('#bilibili-player video').evaluate(video => video.pause());
   assert.equal(new URL(page.url()).searchParams.get('p'), '2');
   return { from: before, to: 2, trigger: '真实媒体播放结束' };
 }

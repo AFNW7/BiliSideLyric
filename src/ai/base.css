@@ -1,0 +1,27 @@
+:root { color-scheme: dark; --bg: #101720; --layer: #17232e; --line: #2a3a46; --muted: #9aafbc; --mint: #9be9d6; }
+* { box-sizing: border-box; scrollbar-color: #394d58 transparent; scrollbar-width: thin; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: #ebf2f6; font: 14px/1.65 "Segoe UI", "Microsoft YaHei", sans-serif; }
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: 20px; }
+h2 { font-size: 17px; }
+h3 { font-size: 14px; }
+p, small { color: var(--muted); }
+small { font-size: 12px; font-weight: 400; }
+.row { display: flex; align-items: center; gap: 9px; }
+.wrap { flex-wrap: wrap; }
+button, select, textarea, input { color: inherit; font: inherit; background: #101a24; border: 1px solid var(--line); border-radius: 9px; padding: 9px 12px; min-width: 0; }
+select, input, textarea { width: 100%; }
+textarea { display: block; resize: vertical; }
+button, select { cursor: pointer; }
+button { flex-shrink: 0; background: #20303c; white-space: nowrap; padding: 7px 13px; }
+button:hover:enabled, select:hover { background: #263e49; border-color: #54736f; }
+button:disabled { cursor: default; opacity: .45; }
+button.primary { background: var(--mint); color: #11382f; border-color: transparent; font-weight: 600; }
+button.primary:hover:enabled { background: #b4f6e5; }
+button.danger { color: #f2acaa; }
+button.plain { border-color: transparent; background: transparent; color: var(--muted); padding: 4px 7px; }
+:focus-visible { outline: 2px solid var(--mint); outline-offset: 2px; }
+.check { display: flex; align-items: center; gap: 7px; cursor: pointer; }
+input[type=checkbox] { accent-color: var(--mint); width: 15px; height: 15px; margin: 0; cursor: pointer; }
+::selection { background: #376158; }
