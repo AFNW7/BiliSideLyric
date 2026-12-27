@@ -2,11 +2,18 @@
 
 [![Checks](https://github.com/AFNW7/BiliSideLyric/actions/workflows/check.yml/badge.svg)](https://github.com/AFNW7/BiliSideLyric/actions/workflows/check.yml)
 
-把 B 站字幕放在播放器左侧或右侧，随播放流动。还可以在 Edge 侧栏中用自己配置的 AI 一键总结、连续追问，并自动保存 Markdown 笔记。原生 JavaScript、Manifest V3，无需安装依赖或构建，适用于 Edge 120+ 和支持 sidePanel 的 Chromium 浏览器。
+看 B 站教程漏听了一句？在播放器左侧或右侧就能读到上下文。你还可以选用自己的 AI 模型，把常用提示词做成按钮，一键整理带时间戳的笔记，点击时间戳就能回看对应片段。
 
-[下载安装包](https://github.com/AFNW7/BiliSideLyric/releases/latest) · [观看宣传片（大肥鱼配音 · 28 秒）](https://github.com/AFNW7/BiliSideLyric/releases/download/v1.0.3/SideLyric-promo-fish-28s-1080p.mp4)
+**[下载安装包](https://github.com/AFNW7/BiliSideLyric/releases/latest)** · [下载宣传片《我的 AI 我来定》（48 秒 · 1080p MP4）][promo-video] · [中文字幕][promo-srt] · [片中操作与提示词](#宣传片与效果预览)
+
+<a href="https://github.com/AFNW7/BiliSideLyric/releases/download/v1.1.1/SideLyric-Promo-V3.mp4"><img src="promo/v3/cover.jpg" width="640" alt="点击下载 48 秒宣传片《我的 AI 我来定》，演示自选模型与自定义总结按钮"></a>
+
+[promo-video]: https://github.com/AFNW7/BiliSideLyric/releases/download/v1.1.1/SideLyric-Promo-V3.mp4
+[promo-srt]: https://github.com/AFNW7/BiliSideLyric/releases/download/v1.1.1/SideLyric-Promo-V3.srt
 
 ## 三分钟安装
+
+适用于 Edge 120+ 和支持 `sidePanel` 的 Chromium 浏览器。扩展使用原生 JavaScript 和 Manifest V3，无需安装依赖或构建。
 
 1. 在 Edge 地址栏输入 `edge://extensions`。
 2. 打开「开发人员模式」，点击「加载解压缩的扩展」。
@@ -57,7 +64,7 @@
 
 播放器换片会立即清空时间轴，番剧季页面按实际正在播放的剧集解析，不再默认第一集。B 站标记为 `asr_language: zxx`（无语音内容）的视频，不自动采用 AI 识别字幕；手动制作的字幕及本地导入仍可使用。
 
-宣传片里的山水画面和“让画面继续，让思绪慢下来”等示例字幕已录进 MP4；关闭扩展后仍然存在，不属于扩展实际获取的字幕。没有可用字幕时，插件只显示播放器下方的状态提示。
+初版宣传片里的山水画面和“让画面继续，让思绪慢下来”等示例字幕已录进 MP4；关闭扩展后仍然存在，不属于扩展实际获取的字幕。没有可用字幕时，插件只显示播放器下方的状态提示。
 
 ### 1.0.4 的来源隔离与外部提示
 
@@ -93,9 +100,21 @@
 
 ## 宣传片与效果预览
 
-![旁白实际渲染效果](promo/poster.jpg)
+[《我的 AI 我来定》][promo-video] 用一堂跳跃动画课演示怎样把「动作拆解」做成自己的总结按钮。你也可以在「AI 设置 → 快捷指令」里试试片中的提示词。
 
-`promo/` 包含 28 秒宣传片的可编辑分镜、bibibobo 大肥鱼配音生成脚本、原创配乐和逐帧导出工具。运行本地预览后访问 `/promo/index.html`，可查看宣传片分镜；有声成片与再生成方法见 [宣传片说明](promo/README.md)。
+> 根据字幕拆成三个动作。每步标注时间点，再给一个易错提醒。
+
+| 片中时间 | 操作 |
+| --- | --- |
+| 00:08 | 从侧边字幕找回刚才漏听的那句。 |
+| 00:16 | 新增模型配置，填写接口地址、模型 ID 和 API Key，测试连接后保存。 |
+| 00:22 | 给按钮起名，写入提示词，添加快捷指令。 |
+| 00:29 | 在侧栏选择模型，点击「动作拆解」，把提示词和当前字幕一起发给 AI。 |
+| 00:37 | 查看自动保存的 Markdown 笔记，点击侧栏回答里的时间戳回看。 |
+
+片中使用示例字幕和模拟回答。实际使用需有可读取或自行导入的字幕，并配置兼容的模型接口和密钥，调用可能产生费用。自动保存需先选择目录并开启。
+
+[中文字幕][promo-srt] · [新版分镜与制作说明](promo/v3/README.md) · [历版宣传片](promo/README.md)
 
 ## 如何使用
 

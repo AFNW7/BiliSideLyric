@@ -1,0 +1,14 @@
+import { fileURLToPath } from 'node:url';
+import { resolve, join } from 'node:path';
+import { mkdirSync, readFileSync } from 'node:fs';
+export const here = fileURLToPath(new URL('.', import.meta.url));
+export const repo = resolve(here, '../..');
+export const vm = resolve(process.env.VIBEMOTION_ROOT || resolve(repo, '../../VibeMotion'));
+export const app = join(vm, 'attemption/vibe-motion-app');
+export const dest = join(vm, 'OutPut/SideLyric-Promo-V2');
+export const assets = join(app,'public/sidelyric-v2');
+export const scene = join(app,'motion/sidelyric-v2');
+export const skill = join(vm,'.agents/skills/brand-launch-video-star');
+export const temp = join(repo,'promo/.render/v2');
+export const timeline = JSON.parse(readFileSync(join(here, 'timeline.json'), 'utf8'));
+for (const dir of [dest, scene, assets, temp]) mkdirSync(dir, {recursive:true});

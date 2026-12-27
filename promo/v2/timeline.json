@@ -1,0 +1,25 @@
+{
+  "fps": 30, "durationSeconds": 28, "maxOverlapFrames": 12,
+  "shots": [
+    { "id":"miss", "startFrame":0, "endFrame":90, "visualOwner":"Momo 首跳与单行字幕", "voice":36, "caption":31, "line":"等下，刚才那句呢？" },
+    { "id":"scrub", "startFrame":90, "endFrame":180, "visualOwner":"橙色进度条", "voice":100, "caption":96, "line":"早了。哎，又过了！" },
+    { "id":"reveal", "startFrame":180, "endFrame":240, "visualOwner":"原版 mark.svg", "voice":197, "caption":195, "line":"试试旁白。" },
+    { "id":"context", "startFrame":240, "endFrame":315, "visualOwner":"Renderer 前后文", "voice":255, "caption":250, "line":"上一句还在！" },
+    { "id":"learn", "startFrame":315, "endFrame":390, "visualOwner":"Momo 蓄力、腾空与字幕跟随", "voice":324, "caption":319, "line":"哦，先蹲，再跳！" },
+    { "id":"ask", "startFrame":390, "endFrame":525, "visualOwner":"旁白 AI 总结流程", "voice":416, "caption":411, "line":"这三步，帮我记一下。" },
+    { "id":"note", "startFrame":525, "endFrame":615, "visualOwner":"自动保存反馈与笔记目录", "voice":543, "caption":536, "line":"笔记也存好了。" },
+    { "id":"seek", "startFrame":615, "endFrame":720, "visualOwner":"可跳转的时间戳与 Momo", "voice":620, "caption":615, "line":"点一下，回到起跳前。" },
+    { "id":"outro", "startFrame":720, "endFrame":840, "visualOwner":"旁白原版图标和下载地址", "voice":746, "caption":739, "line":"让它跳，进度条歇会儿。" }
+  ],
+  "cues": [
+    [0,"怎样让跳跃更自然？"], [4,"先观察角色的重心"], [8,"看准落点"],
+    [12,"起跳前，先下蹲蓄力"], [13,"蹬地，向上跳起"], [14,"落地时，屈膝缓冲"],
+    [16,"再慢慢站稳"], [19,"试着把动作连起来"], [22,"注意起落的节奏"], [25,"再完整地看一遍"]
+  ],
+  "answer": [
+    "### 跳跃的三个步骤",
+    "- [00:00:12] **下蹲蓄力**，降低重心",
+    "- [00:00:13] **蹬地起跳**，身体舒展",
+    "- [00:00:14] **屈膝缓冲**，平稳落地"
+  ]
+}

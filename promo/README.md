@@ -1,10 +1,20 @@
 # 旁白 SideLyric 宣传片
 
+| 版本 | 内容 | 文件 |
+| --- | --- | --- |
+| V3《我的 AI 我来定》· 48 秒 | 自选模型、自定义按钮和提示词、保存笔记与时间戳回看 | [下载 MP4](https://github.com/AFNW7/BiliSideLyric/releases/download/v1.1.1/SideLyric-Promo-V3.mp4) · [中文字幕](v3/captions.srt) · [制作说明](v3/README.md) |
+| V2《刚才那句呢？》· 28 秒 | 从播放时漏听一句，到生成三步教学笔记 | [中文字幕](v2/captions.srt) · [制作说明](v2/README.md) |
+| 初版 · 28 秒 | 字幕同步、位置与对齐 | [下载 MP4](https://github.com/AFNW7/BiliSideLyric/releases/download/v1.0.3/SideLyric-promo-fish-28s-1080p.mp4) · [中文字幕](captions.srt) |
+
+V2 和 V3 需要另备 VibeMotion 工程及其中的 Momo 动画素材。下方的本地 HTML 预览和导出步骤适用于初版。
+
+## 初版宣传片
+
 一支 28 秒、1920×1080、24 fps 的产品宣传片，使用 bibibobo「大肥鱼」fish 声线和同步中文字幕。以黑底、紫色标题、黄色提示与产品原有薄荷绿组成视觉语言。缩短开场和铺垫，八段分镜依次展示歌词高亮、时间同步的长句滑动、回退五秒、位置与文字对齐、外观设置，以及安装入口。
 
 ![宣传片画面](poster.jpg)
 
-## 观看
+### 观看
 
 - 成片：`output/SideLyric-promo-fish-28s-1080p.mp4`。
 - 在线下载：[大肥鱼配音 · 28 秒 · 1080p MP4](https://github.com/AFNW7/BiliSideLyric/releases/download/v1.0.3/SideLyric-promo-fish-28s-1080p.mp4)。
@@ -12,7 +22,7 @@
 - `Space` 播放 / 暂停，左右方向键跳转分镜，拖动底部进度条精确查看任意时刻。
 - HTML 分镜预览静音，配音和配乐请播放 MP4。
 
-## 素材与真实性
+### 素材与真实性
 
 播放器中的字幕使用扩展本身的 `Renderer`，横向进度与示例视频时间绑定。山水图形复用项目内原创 SVG；演示不包含第三方视频、音乐或 B 站账号数据。示例字幕用于展示交互，不能代表任意视频都能获取 AI 字幕。
 
@@ -20,7 +30,7 @@
 
 `vendor/bibibobo/bibibobo.js` 原样取自上游提交 [`3ac39a2299f84e41432ee8a2f52c174b7a7dfe67`](https://github.com/hakihakii/bibibobo/tree/3ac39a2299f84e41432ee8a2f52c174b7a7dfe67)，作者 hakihakii (Lumoswitch)，采用 MIT 协议，完整版权声明保留在 [vendor/bibibobo/LICENSE](vendor/bibibobo/LICENSE)。该库仅用于宣传片制作，不进入扩展运行包。
 
-## 重新导出
+### 重新导出
 
 需要 Node.js 20+、Playwright、本机 Edge，以及 Python 的 `numpy` 和 `imageio-ffmpeg`。这些仅为视频制作工具，扩展运行不需要它们。
 
